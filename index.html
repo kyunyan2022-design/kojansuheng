@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>고3 영단어 수행평가 통합 학습장</title>
+    <style>
+        /* ==================== 전역 및 기본 스타일 ==================== */
+        @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css');
+        
+        * { box-sizing: border-box; }
+        body { 
+            font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, 'Helvetica Neue', 'Segoe UI', sans-serif; 
+            margin: 0; 
+            padding: 0; 
+            color: #333; 
+            /* 은은하고 세련된 메쉬 그라데이션 및 패턴 배경 */
+            background-color: #f4f7f6;
+            background-image: radial-gradient(#d5e1df 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+
+        /* 페이드 인 애니메이션 (탭 전환 시) */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .view-section { animation: fadeIn 0.4s ease-out; padding: 0 20px 60px 20px; max-width: 1000px; margin: 0 auto; }
+
+        /* ==================== 상단 네비게이션 헤더 ==================== */
+        .app-header {
+            /* 글래스모피즘 효과 */
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            padding: 20px 20px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            text-align: center;
+            margin-bottom: 30px;
+            border-bottom: 1px solid rgba(255,255,255,0.3);
+        }
+        .app-header h1 {
+            margin: 0 0 15px 0;
+            font-size: 26px;
+            color: #2c3e50;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.05);
+        }
+        .tabs { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
+        .tab-btn {
+            padding: 12px 24px; font-size: 16px; font-weight: 700; border: none; border-radius: 30px;
+            cursor: pointer; background: #e2e8f0; color: #64748b;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .tab-btn.active {
+            background: linear-gradient(135deg, #4a90e2, #357abd);
+            color: white;
+            box-shadow: 0 6px 15px rgba(74, 144, 226, 0.3);
+            transform: translateY(-2px);
+        }
+        .tab-btn:hover:not(.active) { background: #cbd5e1; color: #334155; }
+        .tab-btn:active { transform: scale(0.96); }
+
+        @media (max-width: 480px) {
+            .tab-btn { padding: 10px 18px; font-size: 14px; }
+            .app-header h1 { font-size: 22px; }
+        }
+
+        /* ==================== 공통 컴포넌트 ==================== */
+        .controls { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-bottom: 25px; }
+        .controls select, .controls button { 
+            padding: 12px 20px; font-size: 15px; font-weight: 700; border: none; border-radius: 12px; 
+            cursor: pointer; transition: all 0.2s ease; box-shadow: 0 4px 6px rgba(0,0,0,0.05); 
+        }
+        .controls select { background-color: #fff; color: #4a5568; border: 1px solid #e2e8f0; outline: none; appearance: none; padding-right: 30px; }
+        .btn-control { background-color: #64748b; color: white; }
+        .btn-control:hover { background-color: #475569; transform: translateY(-2px); box-shadow: 0 6px 12px rgba(0,0,0,0.1); }
+        .btn-filter { background-color: #f59e0b; color: white; }
+        .btn-filter:hover { background-color: #d97706; transform: translateY(-2px); box-shadow: 0 6px 12px rgba(245, 158, 11, 0.2); }
+        .btn-reset { background-color: #ef4444; color: white; }
+        .btn-reset:hover { background-color: #dc2626; transform: translateY(-2px); box-shadow: 0 6px 12px rgba(239, 68, 68, 0.2); }
+        
+        .progress-bar-container { 
+            max-width: 800px; margin: 0 auto 30px auto; background-color: #e2e8f0; 
+            border-radius: 20px; overflow: hidden; height: 24px; position: relative; 
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.1); 
+        }
+        .progress-bar { height: 100%; background: linear-gradient(90deg, #34d399, #10b981); width: 0%; transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1); }
+        .progress-text { position: absolute; width: 100%; text-align: center; top: 0; left: 0; font-size: 13px; font-weight: 800; line-height: 24px; color: #1e293b; text-shadow: 0px 0px 4px rgba(255,255,255,0.8); }
+
+        /* ==================== 플래시카드 디자인 (3D 애니메이션) ==================== */
+        .card-container { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 20px; }
+        
+        .card-wrapper {
+            perspective: 1000px;
+            display: flex; flex-direction: column; gap: 10px;
+        }
+
+        /* 카드가 암기 완료되었을 때 시각적 피드백 */
+        .card-wrapper.memorized .card-front, .card-wrapper.memorized .card-back {
+            border-color: #34d399;
+            background: linear-gradient(135deg, #f0fdf4, #dcfce7);
+        }
+
+        .card-flip-container {
+            width: 100%;
+            height: 160px;
+            position: relative;
+            cursor: pointer;
+        }
+
+        .card-inner {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            transform-style: preserve-3d;
+            border-radius: 16px;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.06);
+        }
+
+        .flipped .card-inner { transform: rotateY(180deg); }
+
+        .card-front, .card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            padding: 20px;
+            background: #fff;
+            border: 2px solid #e2e8f0;
+            transition: all 0.3s ease;
+        }
+        
+        .card-wrapper:hover .card-inner { box-shadow: 0 12px 24px rgba(0,0,0,0.1); }
+        .card-wrapper:not(.flipped):hover .card-front { border-color: #cbd5e1; }
+
+        .card-back {
+            transform: rotateY(180deg);
+            background: #f8fafc;
+        }
+
+        .card-word { font-size: 26px; font-weight: 800; color: #1e293b; text-align: center; word-break: keep-all; }
+        .card-meaning { font-size: 20px; font-weight: 700; color: #334155; text-align: center; }
+        
+        /* 힌트 태그(품사 등) 분리 디자인 */
+        .tag-badge {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            background: #e2e8f0;
+            color: #475569;
+            font-size: 12px;
+            font-weight: 800;
+            padding: 4px 8px;
+            border-radius: 20px;
+            letter-spacing: 0.5px;
+        }
+
+        /* 카드 하단 물리 버튼 */
+        .card-actions { display: flex; gap: 8px; }
+        .action-btn { flex: 1; padding: 12px 0; font-size: 14px; font-weight: 800; border: none; border-radius: 12px; cursor: pointer; transition: all 0.2s; }
+        .btn-unmemorized { background-color: #fee2e2; color: #b91c1c; }
+        .btn-unmemorized:hover { background-color: #fca5a5; transform: scale(1.02); }
+        .btn-memorized { background-color: #dcfce7; color: #15803d; }
+        .btn-memorized:hover { background-color: #86efac; transform: scale(1.02); }
+
+        /* ==================== 실전 연습 앱 스타일 ==================== */
+        .test-container { background: rgba(255,255,255,0.9); padding: 40px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.08); margin: 0 auto; backdrop-filter: blur(5px); }
+        .test-container h2 { text-align: center; color: #1e293b; margin-top: 0; margin-bottom: 30px; font-size: 24px; font-weight: 800; }
+        
+        .menu-screen { display: flex; flex-direction: column; gap: 15px; }
+        .menu-btn { 
+            padding: 24px; font-size: 20px; font-weight: 800; border: none; border-radius: 16px; 
+            cursor: pointer; color: white; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); 
+            display: flex; flex-direction: column; align-items: center; gap: 8px; 
+            box-shadow: 0 8px 15px rgba(0,0,0,0.1);
+        }
+        .menu-btn span { font-size: 15px; font-weight: 600; opacity: 0.9; background: rgba(0,0,0,0.15); padding: 4px 12px; border-radius: 20px; }
+        .btn-test1 { background: linear-gradient(135deg, #6366f1, #4f46e5); }
+        .btn-test1:hover { transform: translateY(-3px); box-shadow: 0 12px 20px rgba(79, 70, 229, 0.3); }
+        .btn-test2 { background: linear-gradient(135deg, #f59e0b, #d97706); }
+        .btn-test2:hover { transform: translateY(-3px); box-shadow: 0 12px 20px rgba(217, 119, 6, 0.3); }
+        
+        .top-nav { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; }
+        .back-btn { background: #f1f5f9; border: none; color: #475569; padding: 10px 16px; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: 700; transition: 0.2s; }
+        .back-btn:hover { background: #e2e8f0; color: #1e293b; }
+        
+        .status-bar { display: flex; justify-content: space-between; font-size: 16px; font-weight: 800; margin-bottom: 25px; color: #64748b; padding-bottom: 15px; border-bottom: 2px dashed #cbd5e1; }
+        
+        .question-box { 
+            background: linear-gradient(to right, #f8fafc, #f1f5f9); padding: 30px; border-radius: 16px; 
+            font-size: 22px; line-height: 1.6; margin-bottom: 30px; word-break: keep-all; font-weight: 700; 
+            color: #0f172a; border-left: 6px solid #4f46e5; box-shadow: 0 4px 10px rgba(0,0,0,0.02);
+        }
+        
+        .options-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; width: 100%; }
+        .option-btn { 
+            padding: 16px; font-size: 18px; border: 2px solid #e2e8f0; background: #fff; border-radius: 12px; 
+            cursor: pointer; transition: all 0.2s; word-break: break-all; font-weight: 700; color: #334155; 
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+        }
+        .option-btn:hover { background: #f8fafc; border-color: #6366f1; transform: translateY(-2px); box-shadow: 0 6px 12px rgba(99, 102, 241, 0.1); }
+        .option-btn.correct { background: #10b981 !important; color: white !important; border-color: #10b981 !important; transform: scale(1.02); box-shadow: 0 0 15px rgba(16, 185, 129, 0.4) !important; z-index: 10; }
+        .option-btn.wrong { background: #ef4444 !important; color: white !important; border-color: #ef4444 !important; }
+
+        .input-group { display: flex; flex-direction: column; gap: 15px; align-items: center; width: 100%; background: #f8fafc; padding: 30px; border-radius: 16px; border: 1px solid #e2e8f0; }
+        .hint-text { font-size: 28px; font-weight: 900; letter-spacing: 4px; color: #3b82f6; margin-bottom: 10px; text-transform: uppercase; }
+        .text-input { padding: 18px; font-size: 22px; width: 80%; border: 3px solid #cbd5e1; border-radius: 12px; text-align: center; outline: none; transition: 0.3s; font-weight: 700; color: #1e293b; }
+        .text-input:focus { border-color: #f59e0b; box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.2); }
+        .submit-btn { padding: 16px 40px; font-size: 18px; background: linear-gradient(135deg, #10b981, #059669); color: white; border: none; border-radius: 12px; cursor: pointer; font-weight: 800; transition: 0.2s; box-shadow: 0 4px 10px rgba(16, 185, 129, 0.3); }
+        .submit-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 15px rgba(16, 185, 129, 0.4); }
+        
+        .feedback { text-align: center; font-size: 20px; font-weight: 800; margin-top: 25px; min-height: 28px; }
+        .next-btn { display: none; width: 100%; padding: 18px; font-size: 18px; background: #1e293b; color: white; border: none; border-radius: 12px; margin-top: 25px; cursor: pointer; font-weight: 800; transition: 0.2s; }
+        .next-btn:hover { background: #0f172a; transform: translateY(-2px); }
+        
+        /* 애니메이션 효과 */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-6px); }
+            40%, 80% { transform: translateX(6px); }
+        }
+        .wrong-shake { animation: shake 0.4s cubic-bezier(0.36, 0.07, 0.19, 0.97) both; }
+        
+        @keyframes pop {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        .correct-pop { animation: pop 0.4s ease; }
+
+        @media (max-width: 600px) { 
+            .options-grid { grid-template-columns: 1fr; } 
+            .text-input { width: 100%; }
+            .test-container { padding: 20px; }
+            .question-box { font-size: 18px; padding: 20px; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- 상단 네비게이션 헤더 -->
+<div class="app-header">
+    <h1>고잔고3 수행평가 단어장</h1>
+    <div class="tabs">
+        <button class="tab-btn active" id="tab-flashcard" onclick="switchTab('flashcard')">📖 플래시카드 학습</button>
+        <button class="tab-btn" id="tab-test" onclick="switchTab('test')">📝 실전 연습 테스트</button>
+    </div>
+</div>
+
+<!-- ==================== 플래시카드 화면 ==================== -->
+<div id="flashcard-view" class="view-section">
+    <div class="controls">
+        <select id="daySelect" onchange="changeDay()">
+            <option value="all">전체 보기 (Day 1 - Day 5)</option>
+            <option value="1">Day 1 (1-20)</option>
+            <option value="2">Day 2 (21-40)</option>
+            <option value="3">Day 3 (41-60)</option>
+            <option value="4">Day 4 (61-80)</option>
+            <option value="5">Day 5 (81-100)</option>
+        </select>
+        <button class="btn-control" onclick="shuffleCards()">🔀 카드 섞기</button>
+        <button class="btn-filter" onclick="toggleFilter()" id="filterBtn">🔍 미암기 단어만 보기</button>
+        <button class="btn-reset" onclick="resetFlashcardProgress()">🔄 초기화</button>
+    </div>
+
+    <div class="progress-bar-container">
+        <div class="progress-bar" id="progressBar"></div>
+        <div class="progress-text" id="progressText">0 / 100 암기 완료 (0%)</div>
+    </div>
+
+    <div class="card-container" id="cardContainer"></div>
+</div>
+
+<!-- ==================== 실전 연습 테스트 화면 ==================== -->
+<div id="test-view" class="view-section" style="display: none;">
+    <div class="test-container">
+        <h2>🔥 고3 영단어 실전 연습 💯</h2>
+        
+        <div id="menuScreen" class="menu-screen">
+            <button class="menu-btn btn-test1" id="btnTest1" onclick="startTest(1)">
+                📝 Test 1: 예문 빈칸 고르기 (10지선다)
+                <span id="test1Progress">진행도: 0 / 100</span>
+            </button>
+            <button class="menu-btn btn-test2" id="btnTest2" onclick="startTest(2)">
+                ✍️ Test 2: 동의어 보고 단어 쓰기 (주관식)
+                <span id="test2Progress">진행도: 0 / 100</span>
+            </button>
+        </div>
+
+        <div id="quizScreen" style="display: none;">
+            <div class="top-nav">
+                <button class="back-btn" onclick="backToMenu()">← 메뉴로 돌아가기</button>
+                <button class="btn-reset" style="padding:8px 12px; font-size:14px; border-radius:8px;" onclick="resetCurrentTest()">🔄 다시 시작</button>
+            </div>
+            
+            <div class="status-bar">
+                <span id="testProgressText">문제: 1 / 100</span>
+                <span id="scoreText">점수: 0</span>
+            </div>
+            
+            <div id="questionBox" class="question-box">질문 내용</div>
+            
+            <div id="optionsContainer" class="options-grid" style="display: none;"></div>
+            
+            <div id="inputContainer" class="input-group" style="display: none;">
+                <div id="hintText" class="hint-text"></div>
+                <input type="text" id="answerInput" class="text-input" placeholder="정답 입력 후 Enter" autocomplete="off" onkeypress="handleEnter(event)">
+                <button id="submitBtn" class="submit-btn" onclick="checkTest2Answer()">정답 확인</button>
+            </div>
+            
+            <div id="feedbackText" class="feedback"></div>
+            <button id="nextBtn" class="next-btn" onclick="nextQuestion()">다음 문제 진행하기 →</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ==========================================
+    // 앱 전역 로직
+    // ==========================================
+    function switchTab(tabId) {
+        document.getElementById('tab-flashcard').classList.remove('active');
+        document.getElementById('tab-test').classList.remove('active');
+        document.getElementById('tab-' + tabId).classList.add('active');
+
+        document.getElementById('flashcard-view').style.display = tabId === 'flashcard' ? 'block' : 'none';
+        document.getElementById('test-view').style.display = tabId === 'test' ? 'block' : 'none';
+    }
+
+    // ==========================================
+    // 데이터 원본 (절대 수정 금지 구역)
+    // ==========================================
+    const flashcardData = [
+        { id: 1, word: "confirm(v1)", meaning: "입증 [확증]하다", day: 1 },
+        { id: 2, word: "reject(v2)", meaning: "거부하다, 거절하다", day: 1 },
+        { id: 3, word: "inspire(v1)", meaning: "영감을 주다", day: 1 },
+        { id: 4, word: "alter(v1)", meaning: "변경하다", day: 1 },
+        { id: 5, word: "justification(n3)", meaning: "구실, 변명, 정당화", day: 1 },
+        { id: 6, word: "accumulate(v1)", meaning: "축적하다", day: 1 },
+        { id: 7, word: "empathy(n1)", meaning: "공감", day: 1 },
+        { id: 8, word: "inherent(a1)", meaning: "내재하는", day: 1 },
+        { id: 9, word: "challenge(v1)", meaning: "의심하다", day: 1 },
+        { id: 10, word: "relevant(a1)", meaning: "관련 있는", day: 1 },
+        { id: 11, word: "abandon(v1)", meaning: "포기하다", day: 1 },
+        { id: 12, word: "accountable(a1)", meaning: "책임 있는", day: 1 },
+        { id: 13, word: "restrict(v1)", meaning: "제한하다", day: 1 },
+        { id: 14, word: "commitment(n2)", meaning: "전념, 헌신", day: 1 },
+        { id: 15, word: "valid(a2)", meaning: "타당한, 근거 있는", day: 1 },
+        { id: 16, word: "interpret(v1)", meaning: "해석하다", day: 1 },
+        { id: 17, word: "essential(a1)", meaning: "필수적인", day: 1 },
+        { id: 18, word: "emphasize(v1)", meaning: "강조하다", day: 1 },
+        { id: 19, word: "capacity(n1)", meaning: "역량", day: 1 },
+        { id: 20, word: "dismiss(v1)", meaning: "일축하다", day: 1 },
+        { id: 21, word: "component(n1)", meaning: "구성 요소", day: 2 },
+        { id: 22, word: "overlook(v1)", meaning: "간과하다", day: 2 },
+        { id: 23, word: "confront(v2)", meaning: "마주하다, 직면하다", day: 2 },
+        { id: 24, word: "distortion(n1)", meaning: "왜곡", day: 2 },
+        { id: 25, word: "ultimately(adv1)", meaning: "궁극적으로", day: 2 },
+        { id: 26, word: "perceive(v2)", meaning: "여기다, 인식하다", day: 2 },
+        { id: 27, word: "evaluate(v1)", meaning: "평가하다", day: 2 },
+        { id: 28, word: "authority(n1)", meaning: "권한", day: 2 },
+        { id: 29, word: "objective(n1)", meaning: "목표", day: 2 },
+        { id: 30, word: "subsequently(adv1)", meaning: "그 후에", day: 2 },
+        { id: 31, word: "effectiveness(n2)", meaning: "효과, 효율성", day: 2 },
+        { id: 32, word: "ingredient(n2)", meaning: "요인, 구성 요소", day: 2 },
+        { id: 33, word: "abstract(a1)", meaning: "추상적인", day: 2 },
+        { id: 34, word: "entail(v1)", meaning: "수반하다", day: 2 },
+        { id: 35, word: "consensus(n2)", meaning: "합의, 일치", day: 2 },
+        { id: 36, word: "consist of(v1)", meaning: "~로 구성되다", day: 2 },
+        { id: 37, word: "endure(v2)", meaning: "견디다, 인내하다", day: 2 },
+        { id: 38, word: "overlap(v1)", meaning: "겹치다", day: 2 },
+        { id: 39, word: "undervalue(v1)", meaning: "저평가하다", day: 2 },
+        { id: 40, word: "indicate(v2)", meaning: "보여주다, 나타내다", day: 2 },
+        { id: 41, word: "outcome(n1)", meaning: "결과", day: 3 },
+        { id: 42, word: "rational(a1)", meaning: "합리적인", day: 3 },
+        { id: 43, word: "grasp(v1)", meaning: "이해하다", day: 3 },
+        { id: 44, word: "trigger(v1)", meaning: "유발하다", day: 3 },
+        { id: 45, word: "critical(a1)", meaning: "중요한", day: 3 },
+        { id: 46, word: "investigate(v2)", meaning: "연구하다, 조사하다", day: 3 },
+        { id: 47, word: "refer to(v1)", meaning: "의미하다", day: 3 },
+        { id: 48, word: "determine(v1)", meaning: "결정하다", day: 3 },
+        { id: 49, word: "consequently(adv1)", meaning: "결과적으로", day: 3 },
+        { id: 50, word: "precede(v1)", meaning: "선행하다", day: 3 },
+        { id: 51, word: "simultaneously(adv1)", meaning: "동시에", day: 3 },
+        { id: 52, word: "purification(n1)", meaning: "정화", day: 3 },
+        { id: 53, word: "subjective(a1)", meaning: "주관적인", day: 3 },
+        { id: 54, word: "reflective(a1)", meaning: "반영하는", day: 3 },
+        { id: 55, word: "take place(v2)", meaning: "일어나다, 열리다", day: 3 },
+        { id: 56, word: "restoration(n1)", meaning: "회복", day: 3 },
+        { id: 57, word: "immediate(a1)", meaning: "즉각적인", day: 3 },
+        { id: 58, word: "diverse(a1)", meaning: "다양한", day: 3 },
+        { id: 59, word: "bygone(a2)", meaning: "지나간, 과거의", day: 3 },
+        { id: 60, word: "for the sake of(전1)", meaning: "~을 위해", day: 3 },
+        { id: 61, word: "inactivity(n1)", meaning: "비활동", day: 4 },
+        { id: 62, word: "imitate(v1)", meaning: "모방하다", day: 4 },
+        { id: 63, word: "normative(a1)", meaning: "규범의", day: 4 },
+        { id: 64, word: "contribution(n1)", meaning: "기여", day: 4 },
+        { id: 65, word: "modest(a1)", meaning: "대단하지 않은", day: 4 },
+        { id: 66, word: "yield(v2)", meaning: "생기게 하다, 생산하다", day: 4 },
+        { id: 67, word: "precision(n1)", meaning: "정밀도", day: 4 },
+        { id: 68, word: "vulnerability(n1)", meaning: "취약성", day: 4 },
+        { id: 69, word: "confidential(a1)", meaning: "비밀의", day: 4 },
+        { id: 70, word: "adherence(n2)", meaning: "엄수, 충실", day: 4 },
+        { id: 71, word: "maturity(n1)", meaning: "성숙(도)", day: 4 },
+        { id: 72, word: "alternative(n1)", meaning: "대체물", day: 4 },
+        { id: 73, word: "benefit(n1)", meaning: "이점", day: 4 },
+        { id: 74, word: "neutral(a1)", meaning: "중립의", day: 4 },
+        { id: 75, word: "evoke(v1)", meaning: "불러일으키다", day: 4 },
+        { id: 76, word: "encounter(v2)", meaning: "접하다, 마주치다", day: 4 },
+        { id: 77, word: "generate(v1)", meaning: "생성하다", day: 4 },
+        { id: 78, word: "overcome(v1)", meaning: "극복하다", day: 4 },
+        { id: 79, word: "controversial(a1)", meaning: "논쟁의 대상인", day: 4 },
+        { id: 80, word: "convince(v2)", meaning: "납득시키다, 확신시키다", day: 4 },
+        { id: 81, word: "subtle(a1)", meaning: "미묘한", day: 5 },
+        { id: 82, word: "inference(n1)", meaning: "추론", day: 5 },
+        { id: 83, word: "compelling(a1)", meaning: "설득력 있는", day: 5 },
+        { id: 84, word: "portrait(n1)", meaning: "초상화", day: 5 },
+        { id: 85, word: "exemplary(a1)", meaning: "모범적인", day: 5 },
+        { id: 86, word: "narrative(a1)", meaning: "서사적인", day: 5 },
+        { id: 87, word: "succession(n1)", meaning: "연속", day: 5 },
+        { id: 88, word: "empathize(v1)", meaning: "공감하다", day: 5 },
+        { id: 89, word: "striking(a1)", meaning: "놀라운", day: 5 },
+        { id: 90, word: "spouse(n1)", meaning: "배우자", day: 5 },
+        { id: 91, word: "strengthen(v1)", meaning: "강화하다", day: 5 },
+        { id: 92, word: "conservative(a1)", meaning: "보수적인", day: 5 },
+        { id: 93, word: "interpret(v1)", meaning: "해석하다", day: 5 },
+        { id: 94, word: "territory(n1)", meaning: "영역", day: 5 },
+        { id: 95, word: "stable(a1)", meaning: "안정적인", day: 5 },
+        { id: 96, word: "fake(v1)", meaning: "조작하다", day: 5 },
+        { id: 97, word: "adapt(v1)", meaning: "적응하다", day: 5 },
+        { id: 98, word: "relevant(a1)", meaning: "관련 있는", day: 5 },
+        { id: 99, word: "stimulation(n1)", meaning: "자극", day: 5 },
+        { id: 100, word: "neuron(n2)", meaning: "뉴런, 신경세포", day: 5 }
+    ];
+
+    const testData = [
+        { w: "confirm", s: "verify, prove, substantiate", e: "The study confirmed the effectiveness of the new treatment." },
+        { w: "reject", s: "refuse, decline, deny", e: "He rejected the offer because it did not meet his expectations." },
+        { w: "inspire", s: "motivate, stimulate, encourage", e: "Her courage inspired many students to pursue their dreams." },
+        { w: "alter", s: "change, modify, adjust", e: "Climate change may alter living conditions significantly." },
+        { w: "justification", s: "explanation, excuse, rationale", e: "There is no justification for such unfair behavior." },
+        { w: "accumulate", s: "collect, gather, build up", e: "Stress can accumulate over time if not managed properly." },
+        { w: "empathy", s: "sympathy, understanding, compassion", e: "Empathy helps people build stronger relationships." },
+        { w: "inherent", s: "innate, intrinsic, built-in", e: "Risk is inherent in every important decision." },
+        { w: "challenge", s: "question, dispute, doubt", e: "Scientists challenged the accuracy of the data." },
+        { w: "relevant", s: "related, connected, applicable", e: "Please provide information relevant to the topic." },
+        { w: "abandon", s: "give up, quit, desert", e: "They abandoned the plan due to lack of funding." },
+        { w: "accountable", s: "responsible, liable, answerable, to blame", e: "Leaders must be accountable for their decisions." },
+        { w: "restrict", s: "limit, confine, control", e: "Laws restrict the use of harmful chemicals." },
+        { w: "commitment", s: "dedication, devotion, loyalty", e: "His commitment to education is admirable." },
+        { w: "valid", s: "reasonable, sound, justified", e: "Your argument is valid and well supported." },
+        { w: "interpret", s: "explain, analyze, understand", e: "Students interpreted the poem in different ways." },
+        { w: "essential", s: "necessary, vital, crucial", e: "Sleep is essential for good health." },
+        { w: "emphasize", s: "stress, highlight, underline", e: "The teacher emphasized the importance of practice." },
+        { w: "capacity", s: "ability, competence, potential", e: "Humans have a remarkable capacity for learning." },
+        { w: "dismiss", s: "reject, ignore, brush off", e: "He dismissed the idea as unrealistic." },
+        { w: "component", s: "element, part, factor", e: "Trust is a key component of teamwork." },
+        { w: "overlook", s: "miss, ignore, neglect", e: "We must not overlook small details in terms of safety." },
+        { w: "confront", s: "face, encounter, tackle", e: "She confronted her fears bravely." },
+        { w: "distortion", s: "misrepresentation, contortion, bias", e: "Media distortion can mislead the public." },
+        { w: "ultimately", s: "finally, eventually, in the end", e: "Hard work will ultimately lead to success." },
+        { w: "perceive", s: "recognize, realize, sense", e: "People perceive risks differently." },
+        { w: "evaluate", s: "assess, judge, analyze", e: "The teacher evaluated the students' performance carefully." },
+        { w: "authority", s: "power, control, command", e: "The government has the authority to enforce the law." },
+        { w: "objective", s: "goal, aim, purpose", e: "Our main objective is to reduce pollution." },
+        { w: "subsequently", s: "afterward, later, eventually", e: "The system failed and was subsequently repaired." },
+        { w: "effectiveness", s: "efficiency, impact, success", e: "The effectiveness of the policy remains uncertain." },
+        { w: "ingredient", s: "element, component, factor", e: "Trust is an important ingredient in friendship." },
+        { w: "abstract", s: "conceptual, intangible, nonconcrete", e: "Freedom is an abstract concept that is difficult to define clearly." },
+        { w: "entail", s: "involve, require, include, lead to", e: "This job entails long hours and constant concentration." },
+        { w: "consensus", s: "agreement, unity, accord", e: "Scientists reached a consensus on the results." },
+        { w: "consist of", s: "be made up of, be composed of", e: "The team consists of five members." },
+        { w: "endure", s: "tolerate, withstand, bear", e: "She endured years of hardship to graduate college successfully." },
+        { w: "overlap", s: "coincide, intersect, merge", e: "The two ideas overlap in meaning." },
+        { w: "undervalue", s: "underestimate, underappreciate", e: "Society often undervalues manual labor." },
+        { w: "indicate", s: "show, suggest, point out", e: "The results indicate a clear trend." },
+        { w: "outcome", s: "result, consequence, effect", e: "The final outcome exceeded our original expectations." },
+        { w: "rational", s: "logical, reasonable, sensible", e: "He gave a rational explanation that everyone accepted." },
+        { w: "grasp", s: "understand, comprehend, realize", e: "Students must grasp the key idea to solve complex problems." },
+        { w: "trigger", s: "cause, activate, provoke", e: "Stress can trigger physical illness." },
+        { w: "critical", s: "crucial, essential, vital", e: "Trust is critical to a healthy relationship." },
+        { w: "investigate", s: "examine, explore, research", e: "Scientists investigate the causes of climate change." },
+        { w: "refer to", s: "mean, indicate, denote", e: "The word 'self-esteem' refers to having respect for yourself." },
+        { w: "determine", s: "decide, settle, fix", e: "Experience determines success in many fields." },
+        { w: "consequently", s: "therefore, as a result, thus", e: "He worked hard and consequently succeeded." },
+        { w: "precede", s: "come before, lead, anticipate", e: "Theory precedes practical application." },
+        { w: "simultaneously", s: "at the same time, concurrently, together", e: "The two events occurred simultaneously." },
+        { w: "purification", s: "cleansing, refinement, filtration", e: "Water purification is essential for public health." },
+        { w: "subjective", s: "personal, individual, biased", e: "Artistic beauty is highly subjective." },
+        { w: "reflective", s: "thoughtful, contemplative, revealing", e: "His essay was reflective of deep personal growth." },
+        { w: "take place", s: "be held, occur, happen", e: "The conference will take place next Monday." },
+        { w: "restoration", s: "recovery, renewal, rehabilitation", e: "Forest restoration is crucial for environmental balance." },
+        { w: "immediate", s: "instant, prompt, rapid", e: "The patient needs immediate care." },
+        { w: "diverse", s: "various, varied, multiple", e: "The city has a diverse population." },
+        { w: "bygone", s: "past, former, previous, earlier", e: "We should learn from bygone mistakes." },
+        { w: "for the sake of", s: "for, in order to, on behalf of", e: "He apologized for the sake of peace." },
+        { w: "inactivity", s: "idleness, stillness, passivity", e: "Prolonged inactivity weakens muscles." },
+        { w: "imitate", s: "copy, mimic, replicate", e: "Children often imitate adults' behavior." },
+        { w: "normative", s: "standard, customary, conventional", e: "Normative rules guide social behavior." },
+        { w: "contribution", s: "donation, input, support", e: "His contribution to science is remarkable." },
+        { w: "modest", s: "moderate, small, humble", e: "She made modest progress in math." },
+        { w: "yield", s: "produce, generate, result in", e: "The experiment yielded unexpected results." },
+        { w: "precision", s: "accuracy, exactness, correctness", e: "Surgery requires extreme precision." },
+        { w: "vulnerability", s: "weakness, fragility, susceptibility", e: "Children show emotional vulnerability easily." },
+        { w: "confidential", s: "secret, private, classified", e: "This document is strictly confidential." },
+        { w: "adherence", s: "compliance, observance, loyalty", e: "Strict adherence ensures better results." },
+        { w: "maturity", s: "adulthood, ripeness, development", e: "His maturity impressed the teachers." },
+        { w: "alternative", s: "substitute, option, replacement", e: "We need a practical alternative to this plan." },
+        { w: "benefit", s: "advantage, merit, gain", e: "Regular exercise offers many health benefits." },
+        { w: "neutral", s: "impartial, unbiased, objective", e: "The judge remained neutral during the debate." },
+        { w: "evoke", s: "arouse, elicit, trigger", e: "The song evoked memories of childhood summers." },
+        { w: "encounter", s: "meet, face, confront", e: "She encountered many unexpected difficulties abroad." },
+        { w: "generate", s: "produce, create, cause", e: "The new policy generated positive results quickly." },
+        { w: "overcome", s: "conquer, defeat", e: "She overcame many challenges through hard work." },
+        { w: "controversial", s: "disputed, debatable, provocative", e: "The decision became highly controversial nationwide." },
+        { w: "convince", s: "persuade, assure, satisfy", e: "She convinced him with clear evidence." },
+        { w: "subtle", s: "delicate, slight, faint", e: "She noticed a subtle change in tone." },
+        { w: "inference", s: "deduction, conclusion, reasoning", e: "We made an inference from limited evidence." },
+        { w: "compelling", s: "convincing, persuasive, forceful", e: "She presented a compelling argument clearly." },
+        { w: "portrait", s: "painting, likeness, depiction", e: "The artist painted a detailed portrait." },
+        { w: "exemplary", s: "outstanding, model, admirable", e: "She showed exemplary leadership at school." },
+        { w: "narrative", s: "storytelling, descriptive, dramatic", e: "The film has a strong narrative structure." },
+        { w: "succession", s: "sequence, series, progression", e: "A succession of events changed history." },
+        { w: "empathize", s: "understand, relate to, sympathize", e: "She empathized with his difficult situation." },
+        { w: "striking", s: "remarkable, impressive, astonishing", e: "She made a striking improvement this year." },
+        { w: "spouse", s: "partner, husband, wife, mate", e: "She proudly introduced her spouse at the ceremony." },
+        { w: "strengthen", s: "reinforce, enhance, fortify", e: "Regular practice strengthens your language skills significantly." },
+        { w: "conservative", s: "traditional, cautious, conventional", e: "He has a conservative view on social change." },
+        { w: "interpret", s: "explain, understand, translate", e: "Students interpreted the poem in different ways." },
+        { w: "territory", s: "area, region, domain", e: "This topic belongs to a new territory." },
+        { w: "stable", s: "steady, secure, firm", e: "The company maintains a stable financial structure." },
+        { w: "fake", s: "fabricate, forge, falsify", e: "He faked the results to avoid trouble." },
+        { w: "adapt", s: "adjust, accommodate, modify", e: "She quickly adapted to her new school." },
+        { w: "relevant", s: "related, pertinent, connected", e: "Please provide relevant information for the report." },
+        { w: "stimulation", s: "encouragement, activation, excitement", e: "The game provides mental stimulation for students." },
+        { w: "neuron", s: "nerve cell, brain cell, neural cell", e: "Each neuron sends signals to other cells." }
+    ];
+
+    // ==========================================
+    // 플래시카드 앱 로직
+    // ==========================================
+    let currentWords = [...flashcardData];
+    let showOnlyUnmemorized = false;
+    let progressData = JSON.parse(localStorage.getItem('k32_flashcards_pastel')) || {};
+
+    // ★ 핵심: 원본 데이터를 건드리지 않고 문자열 파싱으로 단어와 태그(품사)를 분리하는 함수
+    function parseWordStr(rawWord) {
+        const match = rawWord.match(/(.+?)\((.+?)\)$/);
+        if (match) {
+            return { pureWord: match[1].trim(), tag: match[2].trim() };
+        }
+        return { pureWord: rawWord, tag: "" };
+    }
+
+    function saveFlashcardProgress() {
+        localStorage.setItem('k32_flashcards_pastel', JSON.stringify(progressData));
+        updateFlashcardProgressBar();
+    }
+
+    function toggleFlip(element) {
+        element.classList.toggle('flipped');
+    }
+
+    function setMemorized(id, status, event) {
+        progressData[id] = status;
+        saveFlashcardProgress();
+        
+        if (showOnlyUnmemorized && status) {
+            renderCards(); 
+        } else {
+            const cardWrap = event.target.closest('.card-wrapper');
+            if (status) cardWrap.classList.add('memorized');
+            else cardWrap.classList.remove('memorized');
+        }
+    }
+
+    function renderCards() {
+        const container = document.getElementById('cardContainer');
+        container.innerHTML = '';
+        
+        let wordsToRender = currentWords;
+        if (showOnlyUnmemorized) {
+            wordsToRender = wordsToRender.filter(w => !progressData[w.id]);
+        }
+
+        wordsToRender.forEach(word => {
+            const parsed = parseWordStr(word.word);
+            const isMemorized = progressData[word.id] ? 'memorized' : '';
+            
+            const wrapper = document.createElement('div');
+            wrapper.className = `card-wrapper ${isMemorized}`;
+            
+            // 3D 플립 구조 및 배지(tag-badge) 적용
+            wrapper.innerHTML = `
+                <div class="card-flip-container" onclick="toggleFlip(this)">
+                    <div class="card-inner">
+                        <div class="card-front">
+                            <div class="card-word">${parsed.pureWord}</div>
+                        </div>
+                        <div class="card-back">
+                            ${parsed.tag ? `<span class="tag-badge">${parsed.tag}</span>` : ''}
+                            <div class="card-meaning">${word.meaning}</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-actions">
+                    <button class="action-btn btn-unmemorized" onclick="setMemorized(${word.id}, false, event)">❌ 미암기</button>
+                    <button class="action-btn btn-memorized" onclick="setMemorized(${word.id}, true, event)">✅ 암기 완료</button>
+                </div>
+            `;
+            container.appendChild(wrapper);
+        });
+        updateFlashcardProgressBar();
+    }
+
+    function shuffleCards() {
+        for (let i = currentWords.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [currentWords[i], currentWords[j]] = [currentWords[j], currentWords[i]];
+        }
+        renderCards();
+    }
+
+    function toggleFilter() {
+        showOnlyUnmemorized = !showOnlyUnmemorized;
+        const btn = document.getElementById('filterBtn');
+        btn.textContent = showOnlyUnmemorized ? "전체 단어 보기" : "🔍 미암기 단어만 보기";
+        renderCards();
+    }
+
+    function changeDay() {
+        const day = document.getElementById('daySelect').value;
+        if (day === 'all') currentWords = [...flashcardData];
+        else currentWords = flashcardData.filter(w => w.day == day);
+        renderCards();
+    }
+
+    function updateFlashcardProgressBar() {
+        let total = currentWords.length || 1; 
+        const memorizedCount = currentWords.filter(w => progressData[w.id]).length;
+        const percentage = Math.round((memorizedCount / total) * 100);
+        
+        document.getElementById('progressBar').style.width = percentage + '%';
+        document.getElementById('progressText').innerText = `${memorizedCount} / ${currentWords.length} 암기 완료 (${percentage}%)`;
+    }
+
+    function resetFlashcardProgress() {
+        if(confirm("현재 선택된 세트의 진행도를 초기화하시겠습니까?")) {
+            currentWords.forEach(w => progressData[w.id] = false);
+            saveFlashcardProgress();
+            renderCards();
+        }
+    }
+
+    // ==========================================
+    // 실전 연습 테스트 앱 로직
+    // ==========================================
+    let savedData = JSON.parse(localStorage.getItem('k32_test_data_v3')) || {
+        test1: { queue: [], currentIndex: 0, score: 0 },
+        test2: { queue: [], currentIndex: 0, score: 0 }
+    };
+
+    let currentMode = 0;
+    let testQueue = [];
+    let currentIndex = 0;
+    let score = 0;
+    let answered = false;
+
+    function updateMenuTexts() {
+        const updateText = (key, elementId) => {
+            let progress = 0;
+            if (savedData[key] && savedData[key].queue.length > 0) {
+                progress = savedData[key].currentIndex;
+                if(progress >= testData.length) progress = "완료! 🏆";
+                else progress = `${progress} / ${testData.length}`;
+            } else {
+                progress = `0 / ${testData.length}`;
+            }
+            document.getElementById(elementId).innerText = `진행도: ${progress}`;
+        };
+        updateText('test1', 'test1Progress');
+        updateText('test2', 'test2Progress');
+    }
+
+    function saveTestProgress() {
+        const key = currentMode === 1 ? 'test1' : 'test2';
+        savedData[key] = { queue: testQueue, currentIndex, score };
+        localStorage.setItem('k32_test_data_v3', JSON.stringify(savedData));
+        updateMenuTexts();
+    }
+
+    function createBlankedSentence(sentence, word) {
+        try {
+            if (word === "overcome") return sentence.replace(/overcame/i, "___________");
+            if (word === "refer to") return sentence.replace(/refers to/i, "___________");
+            if (word === "consist of") return sentence.replace(/consists of/i, "___________");
+            if (word === "empathy") return sentence.replace(/Empathy/i, "___________");
+            if (word === "take place") return sentence.replace(/take place/i, "___________");
+            if (word === "for the sake of") return sentence.replace(/for the sake of/i, "___________");
+            
+            let root = word;
+            if (word.length > 3 && word.endsWith('e')) root = word.slice(0, -1);
+            root = root.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            
+            const regex = new RegExp(root + "[a-z]{0,5}", 'gi');
+            const match = sentence.match(regex);
+            
+            if (match) return sentence.replace(match, "___________");
+            
+            const fallbackRegex = new RegExp(word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi');
+            return sentence.replace(fallbackRegex, "___________");
+        } catch (e) {
+            return sentence + "\n(빈칸 대상: " + word + ")";
+        }
+    }
+
+    function generateInitialHint(word) { return word.charAt(0) + '...'; }
+
+    function shuffleArray(array) {
+        for (let i = array.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [array[i], array[j]] = [array[j], array[i]];
+        }
+    }
+
+    function startTest(mode) {
+        currentMode = mode;
+        const key = mode === 1 ? 'test1' : 'test2';
+        
+        if (!savedData[key] || !savedData[key].queue || savedData[key].queue.length !== testData.length || savedData[key].currentIndex >= testData.length) {
+            let newQueue = [...testData];
+            shuffleArray(newQueue);
+            testQueue = newQueue;
+            currentIndex = 0;
+            score = 0;
+            saveTestProgress(); 
+        } else {
+            testQueue = savedData[key].queue;
+            currentIndex = savedData[key].currentIndex;
+            score = savedData[key].score;
+        }
+        
+        document.getElementById('menuScreen').style.display = 'none';
+        document.getElementById('quizScreen').style.display = 'block';
+        
+        if (mode === 1) {
+            document.getElementById('optionsContainer').style.display = 'grid';
+            document.getElementById('inputContainer').style.display = 'none';
+        } else {
+            document.getElementById('optionsContainer').style.display = 'none';
+            document.getElementById('inputContainer').style.display = 'flex';
+        }
+        
+        loadQuestion();
+    }
+
+    function resetCurrentTest() {
+        if (confirm("정말 이 테스트의 진행도를 초기화하고 처음부터 다시 시작하시겠습니까?")) {
+            const key = currentMode === 1 ? 'test1' : 'test2';
+            let newQueue = [...testData];
+            shuffleArray(newQueue);
+            testQueue = newQueue;
+            currentIndex = 0;
+            score = 0;
+            saveTestProgress();
+            loadQuestion();
+        }
+    }
+
+    function loadQuestion() {
+        answered = false;
+        if (currentIndex >= testQueue.length) { showFinalResult(); return; }
+        
+        const q = testQueue[currentIndex];
+        
+        document.getElementById('testProgressText').innerText = `문제: ${currentIndex + 1} / ${testQueue.length}`;
+        document.getElementById('scoreText').innerText = `점수: ${score}`;
+        document.getElementById('feedbackText').innerText = '';
+        document.getElementById('feedbackText').className = 'feedback'; // 애니메이션 클래스 초기화
+        document.getElementById('nextBtn').style.display = 'none';
+        
+        if (currentMode === 1) {
+            document.getElementById('questionBox').innerText = createBlankedSentence(q.e, q.w);
+            
+            let wrongOptions = testData.filter(x => x.w !== q.w).map(x => x.w);
+            shuffleArray(wrongOptions);
+            let selectedWrongs = wrongOptions.slice(0, 9);
+            
+            let finalOptions = [q.w, ...selectedWrongs];
+            shuffleArray(finalOptions);
+            
+            const optionsContainer = document.getElementById('optionsContainer');
+            optionsContainer.innerHTML = ''; 
+            
+            finalOptions.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.textContent = opt;
+                btn.onclick = function() { checkTest1Answer(this, opt, q.w); };
+                optionsContainer.appendChild(btn);
+            });
+        } else {
+            document.getElementById('questionBox').innerText = "동의어: " + q.s;
+            document.getElementById('hintText').innerHTML = generateInitialHint(q.w);
+            
+            const input = document.getElementById('answerInput');
+            input.value = '';
+            input.disabled = false;
+            document.getElementById('submitBtn').disabled = false;
+            setTimeout(() => input.focus(), 50);
+        }
+    }
+
+    function checkTest1Answer(btn, selected, correct) {
+        if (answered) return;
+        answered = true;
+        
+        const options = document.getElementsByClassName('option-btn');
+        for (let opt of options) {
+            if (opt.textContent === correct) opt.classList.add('correct');
+            else if (opt === btn) opt.classList.add('wrong');
+            opt.style.pointerEvents = 'none';
+        }
+        
+        handleResult(selected === correct, correct, btn);
+    }
+
+    function checkTest2Answer() {
+        if (answered) return;
+        const q = testQueue[currentIndex];
+        const input = document.getElementById('answerInput');
+        const userAnswer = input.value.trim().replace(/\s+/g, ' ').toLowerCase();
+        const correctAnswer = q.w.toLowerCase();
+        
+        if (!userAnswer) return;
+        
+        answered = true;
+        input.disabled = true;
+        document.getElementById('submitBtn').disabled = true;
+        
+        handleResult(userAnswer === correctAnswer, q.w, input);
+    }
+
+    function handleResult(isCorrect, correctAnswer, targetElement) {
+        const feedback = document.getElementById('feedbackText');
+        if (isCorrect) {
+            score++;
+            document.getElementById('scoreText').innerText = `점수: ${score}`;
+            feedback.innerText = "✨ 정답입니다! ✨";
+            feedback.style.color = "#10b981";
+            feedback.classList.add('correct-pop');
+        } else {
+            feedback.innerText = `😢 오답입니다! (정답: ${correctAnswer})`;
+            feedback.style.color = "#ef4444";
+            if(targetElement) {
+                targetElement.classList.add('wrong-shake');
+                setTimeout(() => targetElement.classList.remove('wrong-shake'), 400);
+            }
+        }
+        document.getElementById('nextBtn').style.display = 'block';
+    }
+
+    function handleEnter(e) {
+        if (e.key === 'Enter' && currentMode === 2) {
+            if (answered) nextQuestion();
+            else checkTest2Answer();
+        }
+    }
+
+    function nextQuestion() {
+        currentIndex++;
+        saveTestProgress(); 
+        if (currentIndex < testQueue.length) loadQuestion();
+        else showFinalResult();
+    }
+
+    function showFinalResult() {
+        document.getElementById('questionBox').innerText = `🎉 모든 테스트 완료!\n수고하셨습니다. 최종 점수: ${score} / ${testQueue.length}`;
+        document.getElementById('optionsContainer').style.display = 'none';
+        document.getElementById('inputContainer').style.display = 'none';
+        document.getElementById('nextBtn').style.display = 'none';
+        document.getElementById('feedbackText').innerText = '';
+    }
+
+    function backToMenu() {
+        document.getElementById('quizScreen').style.display = 'none';
+        document.getElementById('menuScreen').style.display = 'flex';
+        updateMenuTexts();
+    }
+
+    // ==========================================
+    // 초기 렌더링
+    // ==========================================
+    window.onload = function() {
+        const oldData = JSON.parse(localStorage.getItem('k32_flashcards'));
+        if(oldData && Object.keys(progressData).length === 0) {
+            progressData = oldData;
+            saveFlashcardProgress();
+        }
+        renderCards();
+        updateMenuTexts();
+    };
+</script>
+
+</body>
+</html>
